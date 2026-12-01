@@ -6,6 +6,17 @@ import { DEFAULT_CATEGORIES } from '../constants/defaultCategories.js';
 import { createHash, randomBytes } from 'node:crypto';
 import { sendEmail } from '../lib/email.js';
 import { getFrontendUrl } from '../config/origins.js';
+import { isGoogleLoginEnabled, verifyGoogleIdToken, type GoogleProfile } from '../lib/googleAuth.js';
+
+async function seedDefaultCategories(userId: string, createdAt: Date) {
+  await prisma.category.createMany({
+    data: DEFAULT_CATEGORIES.map((category, index) => ({
+      ...category,
+      userId,
+      createdAt: new Date(createdAt.getTime() + index),
+    })),
+  });
+}
 
 /* Cadastro */
 export async function register(req: Request, res: Response) {
@@ -36,13 +47,7 @@ export async function register(req: Request, res: Response) {
       },
     });
 
-    await prisma.category.createMany({
-      data: DEFAULT_CATEGORIES.map((category, index) => ({
-        ...category,
-        userId: user.id,
-        createdAt: new Date(user.createdAt.getTime() + index),
-      })),
-    });
+    await seedDefaultCategories(user.id, user.createdAt);
 
     const token = generateToken({ userId: user.id, tokenVersion: 0 });
 
@@ -67,7 +72,7 @@ export async function login(req: Request, res: Response) {
 
     let user = null;
     for (const candidate of candidates) {
-      if (await comparePassword(password, candidate.passwordHash)) {
+      if (candidate.passwordHash && (await comparePassword(password, candidate.passwordHash))) {
         user = candidate;
         break;
       }
@@ -90,6 +95,72 @@ export async function login(req: Request, res: Response) {
   } catch (error) {
     console.error('Erro no login:', error);
     return res.status(500).json({ error: 'Erro interno ao realizar login.' });
+  }
+}
+
+/* Login / cadastro com Google */
+export async function googleLogin(req: Request, res: Response) {
+  try {
+    if (!isGoogleLoginEnabled()) {
+      return res.status(503).json({ error: 'O login com Google não está configurado neste servidor.' });
+    }
+
+    const { credential } = req.body;
+
+    let profile: GoogleProfile;
+    try {
+      profile = await verifyGoogleIdToken(credential);
+    } catch (error) {
+      console.error('Falha ao validar token do Google:', error);
+      return res.status(401).json({ error: 'Não foi possível validar sua conta Google. Tente novamente.' });
+    }
+
+    // Só confiamos no e-mail se o próprio Google garante que ele foi verificado;
+    // senão alguém poderia vincular um e-mail alheio e assumir a conta dele.
+    if (!profile.emailVerified) {
+      return res.status(401).json({ error: 'O e-mail da sua conta Google não está verificado.' });
+    }
+
+    const email = profile.email.trim().toLowerCase();
+
+    // 1) Conta já vinculada a este Google. 2) Cadastro antigo com o mesmo e-mail
+    // (vincula). 3) Primeira vez: cria a conta já com as categorias padrão.
+    let user = await prisma.user.findUnique({ where: { googleId: profile.googleId } });
+
+    if (!user) {
+      const sameEmail = await prisma.user.findFirst({
+        where: { email: { equals: email, mode: 'insensitive' } },
+      });
+
+      if (sameEmail) {
+        if (sameEmail.googleId && sameEmail.googleId !== profile.googleId) {
+          return res.status(400).json({ error: 'Este e-mail já está vinculado a outra conta Google.' });
+        }
+
+        user = await prisma.user.update({
+          where: { id: sameEmail.id },
+          data: { googleId: profile.googleId },
+        });
+      } else {
+        const name = (profile.name?.trim() || email.split('@')[0]).slice(0, 100);
+
+        user = await prisma.user.create({
+          data: { name, email, googleId: profile.googleId },
+        });
+
+        await seedDefaultCategories(user.id, user.createdAt);
+      }
+    }
+
+    const token = generateToken({ userId: user.id, tokenVersion: user.tokenVersion });
+
+    return res.json({
+      user: { id: user.id, name: user.name, email: user.email },
+      token,
+    });
+  } catch (error) {
+    console.error('Erro no login com Google:', error);
+    return res.status(500).json({ error: 'Erro interno ao entrar com Google.' });
   }
 }
 
@@ -176,6 +247,10 @@ export async function changePassword(req: Request, res: Response) {
       return res.status(404).json({ error: 'Usuário não encontrado.' });
     }
 
+    if (!user.passwordHash) {
+      return res.status(400).json({ error: NO_PASSWORD_MESSAGE });
+    }
+
     const isCurrentPasswordValid = await comparePassword(currentPassword, user.passwordHash);
     if (!isCurrentPasswordValid) {
       return res.status(400).json({ error: 'Senha atual incorreta.' });
@@ -200,6 +275,8 @@ export async function changePassword(req: Request, res: Response) {
 }
 
 const RESET_TOKEN_TTL_MS = 30 * 60 * 1000;
+const NO_PASSWORD_MESSAGE =
+  'Sua conta usa o login com Google e ainda não tem senha. Use "Esqueci minha senha" na tela de login para criar uma.';
 const SAME_PASSWORD_MESSAGE = 'A nova senha deve ser diferente da atual.';
 const FORGOT_PASSWORD_MESSAGE =
   'Se este e-mail estiver cadastrado, você receberá um link para redefinir a senha.';
@@ -297,7 +374,7 @@ export async function resetPassword(req: Request, res: Response) {
       where: { id: record.userId },
       select: { passwordHash: true },
     });
-    if (owner && (await comparePassword(password, owner.passwordHash))) {
+    if (owner?.passwordHash && (await comparePassword(password, owner.passwordHash))) {
       return res.status(400).json({ error: SAME_PASSWORD_MESSAGE });
     }
 

@@ -33,6 +33,14 @@ export const loginSchema = z.object({
   password: anyPassword,
 });
 
+// "credential" é o ID token (JWT) que o botão do Google entrega ao frontend.
+export const googleLoginSchema = z.object({
+  credential: z
+    .string({ error: 'Credencial do Google ausente.' })
+    .min(1, 'Credencial do Google ausente.')
+    .max(4096, 'Credencial do Google inválida.'),
+});
+
 export const updateProfileSchema = z
   .object({
     name: requiredText('O nome', 100).optional(),
