@@ -23,14 +23,19 @@ const TYPE_LABELS: Record<string, string> = {
 // recebe um apóstrofo na frente para ser tratada sempre como texto.
 const FORMULA_TRIGGERS = ['=', '+', '-', '@', '\t', '\r'];
 
+export function quoteCsvField(value: string): string {
+  if (/[";\r\n]/.test(value)) {
+    return `"${value.replace(/"/g, '""')}"`;
+  }
+  return value;
+}
+
 export function escapeCsvField(value: string): string {
   const safe = FORMULA_TRIGGERS.some((char) => value.startsWith(char)) ? `'${value}` : value;
-
-  if (/[";\r\n]/.test(safe)) {
-    return `"${safe.replace(/"/g, '""')}"`;
-  }
-  return safe;
+  return quoteCsvField(safe);
 }
+
+const USER_TEXT_COLUMNS = new Set([1, 3]);
 
 export function formatCsvAmount(amount: unknown): string {
   return Number(amount).toFixed(2).replace('.', ',');
@@ -74,6 +79,13 @@ export function buildTransactionsCsv(transactions: ExportableTransaction[]): str
     ];
   });
 
-  const lines = [HEADER, ...rows].map((row) => row.map(escapeCsvField).join(CSV_SEPARATOR));
+  const lines = [
+    HEADER.map(quoteCsvField).join(CSV_SEPARATOR),
+    ...rows.map((row) =>
+      row
+        .map((value, column) => (USER_TEXT_COLUMNS.has(column) ? escapeCsvField(value) : quoteCsvField(value)))
+        .join(CSV_SEPARATOR)
+    ),
+  ];
   return CSV_BOM + lines.join('\r\n') + '\r\n';
 }
