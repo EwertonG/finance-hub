@@ -1,7 +1,3 @@
-// Geração do CSV de lançamentos. Formato pensado para abrir direto no Excel
-// em português: separador ";", vírgula decimal, datas dd/mm/aaaa, quebra de
-// linha CRLF e BOM UTF-8 (sem ele o Excel quebra os acentos).
-
 export const CSV_SEPARATOR = ';';
 export const MAX_EXPORT_ROWS = 20000;
 const CSV_BOM = '\uFEFF';
@@ -18,9 +14,6 @@ const TYPE_LABELS: Record<string, string> = {
   EXPENSE: 'Despesa',
 };
 
-// Células que começam com estes caracteres são interpretadas como fórmula
-// pelo Excel/Sheets ("CSV injection"). A descrição vem do usuário, então
-// recebe um apóstrofo na frente para ser tratada sempre como texto.
 const FORMULA_TRIGGERS = ['=', '+', '-', '@', '\t', '\r'];
 
 export function quoteCsvField(value: string): string {
@@ -41,8 +34,6 @@ export function formatCsvAmount(amount: unknown): string {
   return Number(amount).toFixed(2).replace('.', ',');
 }
 
-// "date" é guardada em UTC-meia-noite (ver lib/dateFilter.ts), então lê os
-// campos em UTC para não deslocar o dia conforme o fuso do servidor.
 export function formatCsvDate(date: Date): string {
   const [year, month, day] = date.toISOString().slice(0, 10).split('-');
   return `${day}/${month}/${year}`;

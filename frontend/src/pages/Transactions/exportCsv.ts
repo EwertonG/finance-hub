@@ -11,14 +11,11 @@ export async function readExportError(error: unknown): Promise<string | null> {
   }
 }
 
-// Nome do arquivo baixado: reflete o período exportado (mês ou ano inteiro).
 export function buildExportFilename(year: number, month?: number): string {
   const period = month ? `${year}-${String(month).padStart(2, '0')}` : String(year);
   return `lancamentos-${period}.csv`;
 }
 
-// A rota exige o token no cabeçalho Authorization, então não dá para usar um
-// simples <a href>. Baixa pelo axios como blob e dispara o download no navegador.
 export async function downloadTransactionsCsv(
   params: Record<string, string | number | undefined>,
   filename: string

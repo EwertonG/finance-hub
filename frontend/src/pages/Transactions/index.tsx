@@ -206,7 +206,6 @@ export const Transactions: React.FC = () => {
     return `${date} às ${time}`;
   };
 
-  // Exporta tudo que bate com os filtros ativos (não só a página atual).
   const handleExportCsv = async () => {
     setIsExporting(true);
     try {

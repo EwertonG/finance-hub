@@ -24,8 +24,6 @@ function buildSearchFilter(search: unknown) {
   return term ? { description: { contains: term, mode: 'insensitive' as const } } : {};
 }
 
-// Filtros compartilhados pela listagem e pela exportação: a planilha exportada
-// deve conter exatamente o que a tela de Lançamentos mostra com os mesmos filtros.
 function buildTransactionFilters(userId: string, query: Request['query']) {
   const { month, year, type, categoryId, paymentMethod, search } = query;
   const paymentMethods = parsePaymentMethodFilter(paymentMethod);
