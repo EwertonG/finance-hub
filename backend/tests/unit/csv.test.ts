@@ -77,6 +77,16 @@ describe('buildTransactionsCsv', () => {
     expect(csv).toContain('10/10/2026;Mercado;Receita;Sem categoria;;2/10;350,50');
   });
 
+  it('valores negativos continuam numéricos, sem a proteção de fórmula', () => {
+    const line = buildTransactionsCsv([{ ...base, amount: -10 }]).slice(1).split('\r\n')[1];
+    expect(line.endsWith(';-10,00')).toBe(true);
+  });
+
+  it('protege a categoria, que também é texto digitado pelo usuário', () => {
+    const line = buildTransactionsCsv([{ ...base, category: { name: '=HYPERLINK("x")' } }]).slice(1).split('\r\n')[1];
+    expect(line).toContain(`"'=HYPERLINK(""x"")"`);
+  });
+
   it('sem lançamentos devolve só o cabeçalho', () => {
     const lines = buildTransactionsCsv([]).slice(1).split('\r\n');
     expect(lines).toHaveLength(2);
