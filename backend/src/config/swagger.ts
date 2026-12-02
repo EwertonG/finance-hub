@@ -30,6 +30,32 @@ export const swaggerDocument = {
       },
     },
 
+    '/auth/google': {
+      post: {
+        tags: ['Autenticação'],
+        summary: 'Login/cadastro com conta Google',
+        description:
+          'Recebe o ID token entregue pelo botão do Google, valida no servidor e devolve o JWT do sistema. Cria a conta se o e-mail ainda não existir, ou vincula ao cadastro existente com o mesmo e-mail. Exige GOOGLE_CLIENT_ID configurado (503 caso contrário).',
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                required: ['credential'],
+                properties: { credential: { type: 'string', description: 'ID token (JWT) do Google' } },
+              },
+            },
+          },
+        },
+        responses: {
+          200: { description: 'Login realizado com sucesso' },
+          401: { description: 'Token do Google inválido ou e-mail não verificado' },
+          503: { description: 'Login com Google não configurado no servidor' },
+        },
+      },
+    },
+
     // Auth
     '/auth/register': {
       post: {
