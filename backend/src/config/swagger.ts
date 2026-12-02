@@ -264,7 +264,7 @@ export const swaggerDocument = {
         ],
         responses: { 200: { description: 'Lista de transações' } },
       },
-    },    
+    },
     '/transactions/export': {
       get: {
         tags: ['Transações'],
