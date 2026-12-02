@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import FileDownloadRoundedIcon from '@mui/icons-material/FileDownloadRounded';
-import { buildExportFilename, downloadTransactionsCsv } from './exportCsv';
+import { buildExportFilename, downloadTransactionsCsv, readExportError } from './exportCsv';
 import {
   Box,
   Button,
@@ -215,7 +215,7 @@ export const Transactions: React.FC = () => {
       notify('Exportação concluída!', 'success');
     } catch (error) {
       console.error('Erro ao exportar lançamentos:', error);
-      notify('Erro ao exportar lançamentos. Tente novamente.', 'error');
+      notify((await readExportError(error)) ?? 'Erro ao exportar lançamentos. Tente novamente.', 'error');
     } finally {
       setIsExporting(false);
     }

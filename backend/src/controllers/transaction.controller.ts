@@ -5,7 +5,7 @@ import { ensureSubscriptionTransactions } from '../lib/recurrence.js';
 import { buildDateFilter } from '../lib/dateFilter.js';
 import { userOwnsCategory, CATEGORY_NOT_OWNED_ERROR } from '../lib/category.js';
 import { checkBudgetCrossing, isSameUtcMonth } from '../lib/budget.js';
-import { buildTransactionsCsv } from '../lib/csv.js';
+import { buildTransactionsCsv, MAX_EXPORT_ROWS } from '../lib/csv.js';
 
 const PAYMENT_METHODS = ['PIX', 'CREDIT_CARD', 'DEBIT_CARD', 'CASH'];
 
@@ -122,9 +122,6 @@ export async function listTransactions(req: Request, res: Response) {
   }
 }
 
-// Teto de segurança: evita montar um CSV gigante em memória numa única requisição.
-const MAX_EXPORT_ROWS = 20000;
-
 export async function exportTransactions(req: Request, res: Response) {
   try {
     const userId = req.userId;
@@ -142,8 +139,14 @@ export async function exportTransactions(req: Request, res: Response) {
         recurrence: { select: { installmentTotal: true } },
       },
       orderBy: [{ date: 'desc' }, { createdAt: 'desc' }],
-      take: MAX_EXPORT_ROWS,
+      take: MAX_EXPORT_ROWS + 1,
     });
+
+    if (transactions.length > MAX_EXPORT_ROWS) {
+      return res.status(400).json({
+        error: `A exportação passa de ${MAX_EXPORT_ROWS.toLocaleString('pt-BR')} lançamentos. Aplique um filtro ou escolha um período menor.`,
+      });
+    }
 
     res.setHeader('Content-Type', 'text/csv; charset=utf-8');
     res.setHeader('Content-Disposition', 'attachment; filename="lancamentos.csv"');

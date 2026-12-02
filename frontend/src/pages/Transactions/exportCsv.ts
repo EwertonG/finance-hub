@@ -1,5 +1,16 @@
 import { api } from '../../services/api';
 
+export async function readExportError(error: unknown): Promise<string | null> {
+  const data = (error as { response?: { data?: unknown } })?.response?.data;
+  if (!(data instanceof Blob)) return null;
+  try {
+    const parsed = JSON.parse(await data.text());
+    return typeof parsed?.error === 'string' ? parsed.error : null;
+  } catch {
+    return null;
+  }
+}
+
 // Nome do arquivo baixado: reflete o período exportado (mês ou ano inteiro).
 export function buildExportFilename(year: number, month?: number): string {
   const period = month ? `${year}-${String(month).padStart(2, '0')}` : String(year);

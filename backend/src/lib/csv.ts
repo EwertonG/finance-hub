@@ -3,6 +3,7 @@
 // linha CRLF e BOM UTF-8 (sem ele o Excel quebra os acentos).
 
 export const CSV_SEPARATOR = ';';
+export const MAX_EXPORT_ROWS = 20000;
 const CSV_BOM = '\uFEFF';
 
 const PAYMENT_METHOD_LABELS: Record<string, string> = {
