@@ -21,6 +21,7 @@ import { AuthSidePanel } from './components/AuthSidePanel';
 import { ServerWakeUpNotice } from '../../components/ServerWakeUpNotice';
 import logoImg from '../../assets/logo-horizontal.svg';
 import { PASSWORD_REGEX, PASSWORD_REQUIREMENTS_MESSAGE } from '../../constants/password';
+import { GoogleSignInButton } from './components/GoogleSignInButton';
 
 
 export const Register: React.FC = () => {
@@ -213,6 +214,8 @@ export const Register: React.FC = () => {
             >
               {loading ? 'Cadastrando...' : 'Criar Conta'}
             </Button>
+            
+            <GoogleSignInButton text="signup_with" onError={setError} />
 
             <Button
               component={Link}

@@ -19,6 +19,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import { AuthSidePanel } from './components/AuthSidePanel';
 import { ServerWakeUpNotice } from '../../components/ServerWakeUpNotice';
 import logoImg from '../../assets/logo-horizontal.svg'
+import { GoogleSignInButton } from './components/GoogleSignInButton';
 
 export const Login: React.FC = () => {
   const navigate = useNavigate();
@@ -189,6 +190,8 @@ export const Login: React.FC = () => {
             >
               {loading ? 'Entrando...' : 'Entrar'}
             </Button>
+            
+            <GoogleSignInButton text="signin_with" onError={setError} />
 
             <Button
               component={Link}

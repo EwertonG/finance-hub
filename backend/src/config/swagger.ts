@@ -30,6 +30,32 @@ export const swaggerDocument = {
       },
     },
 
+    '/auth/google': {
+      post: {
+        tags: ['Autenticação'],
+        summary: 'Login/cadastro com conta Google',
+        description:
+          'Recebe o ID token entregue pelo botão do Google, valida no servidor e devolve o JWT do sistema. Cria a conta se o e-mail ainda não existir, ou vincula ao cadastro existente com o mesmo e-mail. Exige GOOGLE_CLIENT_ID configurado (503 caso contrário).',
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                required: ['credential'],
+                properties: { credential: { type: 'string', description: 'ID token (JWT) do Google' } },
+              },
+            },
+          },
+        },
+        responses: {
+          200: { description: 'Login realizado com sucesso' },
+          401: { description: 'Token do Google inválido ou e-mail não verificado' },
+          503: { description: 'Login com Google não configurado no servidor' },
+        },
+      },
+    },
+
     // Auth
     '/auth/register': {
       post: {
@@ -263,6 +289,26 @@ export const swaggerDocument = {
           { name: 'type', in: 'query', schema: { type: 'string', enum: ['INCOME', 'EXPENSE'] } },
         ],
         responses: { 200: { description: 'Lista de transações' } },
+      },
+    },
+    '/transactions/export': {
+      get: {
+        tags: ['Transações'],
+        summary: 'Exportar lançamentos em CSV',
+        description:
+          'Aceita os mesmos filtros da listagem (a paginação é ignorada). O arquivo usa ";" como separador, vírgula decimal e BOM UTF-8 para abrir direto no Excel. Limite de 20.000 linhas.',
+        security: [{ bearerAuth: [] }],
+        parameters: [
+          { name: 'month', in: 'query', schema: { type: 'integer' } },
+          { name: 'year', in: 'query', schema: { type: 'integer' } },
+          { name: 'type', in: 'query', schema: { type: 'string', enum: ['INCOME', 'EXPENSE'] } },
+          { name: 'categoryId', in: 'query', schema: { type: 'string' } },
+          { name: 'paymentMethod', in: 'query', schema: { type: 'string', example: 'DEBIT_CARD,PIX' } },
+          { name: 'search', in: 'query', schema: { type: 'string' } },
+        ],
+        responses: {
+          200: { description: 'Arquivo CSV', content: { 'text/csv': { schema: { type: 'string' } } } },
+        },
       },
     },
     '/transactions/summary': {
