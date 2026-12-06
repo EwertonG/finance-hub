@@ -143,6 +143,14 @@ export const CreditCardInvoiceCard: React.FC<CreditCardInvoiceCardProps> = ({ mo
               Fecha em {formatDay(invoice.closingDate)} · Vence em {formatDay(invoice.dueDate)} · Compras de{' '}
               {formatDay(invoice.periodStart)} a {formatDay(invoice.periodEnd)}
             </Typography>
+            <Typography
+              component={RouterLink}
+              to="/profile"
+              variant="caption"
+              sx={{ color: 'primary.main', fontWeight: 600, textDecoration: 'none', '&:hover': { textDecoration: 'underline' } }}
+            >
+              Editar datas do cartão
+            </Typography>
           </Box>
           <Button
             variant="outlined"

@@ -77,6 +77,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ mobileOpen, onMobileClose }) =
     { title: 'Devedores', path: '/debtors', icon: <GroupRoundedIcon /> },
     { title: 'Assinaturas', path: '/subscriptions', icon: <AutorenewRoundedIcon /> },
     { title: 'Metas', path: '/goals', icon: <SavingsRoundedIcon /> },
+    { title: 'Perfil e cartão', path: '/profile', icon: <PersonRoundedIcon /> },
   ];
 
   // No modo mobile (Drawer sobreposto) navegar deve fechar o menu também.

@@ -30,8 +30,8 @@ const pageHeaders: Record<string, { title: string; description: string }> = {
     description: 'Guarde dinheiro para seus objetivos e acompanhe o progresso.',
   },
   '/profile': {
-    title: 'Perfil',
-    description: 'Gerencie seus dados, senha e preferências.',
+    title: 'Perfil e cartão',
+    description: 'Gerencie seus dados, senha, cartão de crédito e preferências.',
   },
 };
 
