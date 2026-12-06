@@ -105,6 +105,10 @@ npm test
 
 No GitHub, o CI roda os testes do backend e do frontend em todo push e pull request.
 
+## Documentos
+
+Na pasta docs está presente o relatório de experiencia do usuário.
+
 ## 📄 Licença
 
 Este projeto ainda não possui uma licença definida.
