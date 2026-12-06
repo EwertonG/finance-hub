@@ -67,6 +67,10 @@ export const updateRecurrenceSchema = z
     { message: 'Informe o que deseja alterar na assinatura.' }
   );
 
+export const deleteRecurrenceQuerySchema = z.object({
+  deleteTransactions: z.enum(['true', 'false'], { error: 'deleteTransactions deve ser true ou false.' }).optional(),
+});
+
 export const recurrenceFiltersQuerySchema = z.object({
   kind: z.enum(['INSTALLMENT', 'SUBSCRIPTION'], { error: 'kind deve ser INSTALLMENT ou SUBSCRIPTION.' }).optional(),
 });
