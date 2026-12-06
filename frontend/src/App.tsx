@@ -20,6 +20,7 @@ const Dashboard = lazy(() => import('./pages/Dashboard').then((m) => ({ default:
 const Categories = lazy(() => import('./pages/Categories').then((m) => ({ default: m.Categories })));
 const Debtors = lazy(() => import('./pages/Debtors').then((m) => ({ default: m.Debtors })));
 const Subscriptions = lazy(() => import('./pages/Subscriptions').then((m) => ({ default: m.Subscriptions })));
+const Installments = lazy(() => import('./pages/Installments').then((m) => ({ default: m.Installments })));
 const Goals = lazy(() => import('./pages/Goals').then((m) => ({ default: m.Goals })));
 const Profile = lazy(() => import('./pages/Profile').then((m) => ({ default: m.Profile })));
 
@@ -122,6 +123,7 @@ const AppRoutes: React.FC = () => {
                   <Route path="categories" element={<Categories />} />
                   <Route path="debtors" element={<Debtors />} />
                   <Route path="subscriptions" element={<Subscriptions />} />
+                  <Route path="installments" element={<Installments />} />
                   <Route path="goals" element={<Goals />} />
                   <Route path="profile" element={<Profile />} />
                 </Route>

@@ -20,6 +20,7 @@ import AddRoundedIcon from "@mui/icons-material/AddRounded";
 import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
 import PeopleRoundedIcon from "@mui/icons-material/PeopleRounded";
 import { useCategories } from "../../../hooks/useCategories";
+import { todayLocalISO } from '../../../utils/date';
 
 export interface NewDebtorData {
   item: string;
@@ -37,7 +38,7 @@ interface DebtorModalProps {
 }
 
 export const DebtorModal: React.FC<DebtorModalProps> = ({ open, onClose, onSubmit }) => {
-  const today = new Date().toISOString().split("T")[0];
+  const today = todayLocalISO();
 
   const [item, setItem] = useState("");
   const [totalAmount, setTotalAmount] = useState("");

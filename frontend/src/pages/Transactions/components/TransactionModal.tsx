@@ -18,6 +18,7 @@ import ArrowUpwardRoundedIcon from '@mui/icons-material/ArrowUpwardRounded';
 import ArrowDownwardRoundedIcon from '@mui/icons-material/ArrowDownwardRounded';
 import { useCategories } from '../../../hooks/useCategories';
 import { PAYMENT_METHODS, PAYMENT_METHOD_LABELS, type PaymentMethod } from '../../../constants/paymentMethods';
+import { todayLocalISO } from '../../../utils/date';
 
 export interface NewTransactionData {
   description: string;
@@ -48,13 +49,14 @@ interface TransactionModalProps {
 }
 
 export const TransactionModal: React.FC<TransactionModalProps> = ({ open, onClose, onSubmit, transaction }) => {
-  const today = new Date().toISOString().split('T')[0];
+  const today = todayLocalISO();
   const isEditing = Boolean(transaction);
 
   const [type, setType] = useState<'INCOME' | 'EXPENSE'>('EXPENSE');
   const [description, setDescription] = useState('');
   const [amount, setAmount] = useState('');
   const [category, setCategory] = useState('');
+  const [showCategoryError, setShowCategoryError] = useState(false);
   const [date, setDate] = useState(today);
   const [isInstallment, setIsInstallment] = useState(false);
   const [installmentTotal, setInstallmentTotal] = useState('2');
@@ -86,13 +88,11 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({ open, onClos
     setStartInstallmentNumber('1');
   }, [open, transaction]);
 
-  // Categorias vêm do cache compartilhado (já prontas na maioria das
-  // aberturas), então a categoria default é escolhida assim que a lista
-  // chega, em vez de esperar um fetch próprio do modal.
   useEffect(() => {
-    if (!open || categories.length === 0) return;
-    setCategory(transaction?.categoryId || categories[0]?.id || '');
-  }, [open, transaction, categories]);
+    if (!open) return;
+    setCategory(transaction?.categoryId || '');
+    setShowCategoryError(false);
+  }, [open, transaction]);
 
   const handleTypeChange = (_: React.MouseEvent<HTMLElement>, newType: 'INCOME' | 'EXPENSE' | null) => {
     if (newType !== null) {
@@ -102,7 +102,11 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({ open, onClos
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!description || !amount || !category || !date) return;
+    if (!category) {
+      setShowCategoryError(true);
+      return;
+    }
+    if (!description || !amount || !date) return;
 
     const shouldSplitInInstallments = !isEditing && isInstallment && Number(installmentTotal) >= 2;
 
@@ -237,6 +241,8 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({ open, onClos
             value={category}
             onChange={(e) => setCategory(e.target.value)}
             disabled={isLoadingCategories}
+            error={showCategoryError && !category}
+            helperText={showCategoryError && !category ? 'Escolha a categoria deste lançamento.' : undefined}
             slotProps={{
               input: {
                 startAdornment: isLoadingCategories ? <CircularProgress size={20} sx={{ mr: 1 }} /> : null,

@@ -20,6 +20,7 @@ import {
 import CreditCardRoundedIcon from '@mui/icons-material/CreditCardRounded';
 import { api } from '../../../services/api';
 import { formatCurrency } from '../utils';
+import { todayLocalISO } from '../../../utils/date';
 
 const MONTH_NAMES = [
   'janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho',
@@ -113,7 +114,7 @@ export const CreditCardInvoiceCard: React.FC<CreditCardInvoiceCardProps> = ({ mo
     );
   }
 
-  const isClosed = new Date().toISOString().slice(0, 10) >= invoice.closingDate.slice(0, 10);
+  const isClosed = todayLocalISO() >= invoice.closingDate.slice(0, 10);
 
   return (
     <>
@@ -141,6 +142,14 @@ export const CreditCardInvoiceCard: React.FC<CreditCardInvoiceCardProps> = ({ mo
             <Typography variant="body2" color="text.secondary">
               Fecha em {formatDay(invoice.closingDate)} · Vence em {formatDay(invoice.dueDate)} · Compras de{' '}
               {formatDay(invoice.periodStart)} a {formatDay(invoice.periodEnd)}
+            </Typography>
+            <Typography
+              component={RouterLink}
+              to="/profile"
+              variant="caption"
+              sx={{ color: 'primary.main', fontWeight: 600, textDecoration: 'none', '&:hover': { textDecoration: 'underline' } }}
+            >
+              Editar datas do cartão
             </Typography>
           </Box>
           <Button

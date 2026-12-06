@@ -23,15 +23,19 @@ const pageHeaders: Record<string, { title: string; description: string }> = {
   },
   '/subscriptions': {
     title: 'Assinaturas',
-    description: 'Gerencie cobranças recorrentes e parcelamentos.',
+    description: 'Gerencie suas cobranças mensais recorrentes.',
+  },
+  '/installments': {
+    title: 'Parcelamentos',
+    description: 'Acompanhe, edite ou exclua suas compras parceladas.',
   },
   '/goals': {
     title: 'Metas',
     description: 'Guarde dinheiro para seus objetivos e acompanhe o progresso.',
   },
   '/profile': {
-    title: 'Perfil',
-    description: 'Gerencie seus dados, senha e preferências.',
+    title: 'Perfil e cartão',
+    description: 'Gerencie seus dados, senha, cartão de crédito e preferências.',
   },
 };
 
@@ -50,7 +54,7 @@ export const Topbar: React.FC<TopbarProps> = ({ onMenuClick }) => {
 
   // Categorias, Assinaturas, Metas e Perfil não têm recorte temporal, então
   // o seletor de período não se aplica a essas telas.
-  const showPeriodSelector = !['/categories', '/subscriptions', '/goals', '/profile'].includes(location.pathname);
+  const showPeriodSelector = !['/categories', '/subscriptions', '/installments', '/goals', '/profile'].includes(location.pathname);
 
   return (
     <Box
