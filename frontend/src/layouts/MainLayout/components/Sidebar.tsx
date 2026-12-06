@@ -25,6 +25,7 @@ import SavingsRoundedIcon from '@mui/icons-material/SavingsRounded';
 import LogoutRoundedIcon from '@mui/icons-material/LogoutRounded';
 import PersonRoundedIcon from '@mui/icons-material/PersonRounded';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
+import CreditScoreRoundedIcon from '@mui/icons-material/CreditScoreRounded';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../../contexts/AuthContext';
 import { useThemeMode } from '../../../contexts/ThemeModeContext';
@@ -76,6 +77,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ mobileOpen, onMobileClose }) =
     { title: 'Categorias', path: '/categories', icon: <CategoryRoundedIcon /> },
     { title: 'Devedores', path: '/debtors', icon: <GroupRoundedIcon /> },
     { title: 'Assinaturas', path: '/subscriptions', icon: <AutorenewRoundedIcon /> },
+    { title: 'Parcelamentos', path: '/installments', icon: <CreditScoreRoundedIcon /> },
     { title: 'Metas', path: '/goals', icon: <SavingsRoundedIcon /> },
     { title: 'Perfil e cartão', path: '/profile', icon: <PersonRoundedIcon /> },
   ];
