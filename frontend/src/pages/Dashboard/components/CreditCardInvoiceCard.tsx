@@ -20,6 +20,7 @@ import {
 import CreditCardRoundedIcon from '@mui/icons-material/CreditCardRounded';
 import { api } from '../../../services/api';
 import { formatCurrency } from '../utils';
+import { todayLocalISO } from '../../../utils/date';
 
 const MONTH_NAMES = [
   'janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho',
@@ -113,7 +114,7 @@ export const CreditCardInvoiceCard: React.FC<CreditCardInvoiceCardProps> = ({ mo
     );
   }
 
-  const isClosed = new Date().toISOString().slice(0, 10) >= invoice.closingDate.slice(0, 10);
+  const isClosed = todayLocalISO() >= invoice.closingDate.slice(0, 10);
 
   return (
     <>

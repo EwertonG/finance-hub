@@ -18,6 +18,7 @@ import ArrowUpwardRoundedIcon from '@mui/icons-material/ArrowUpwardRounded';
 import ArrowDownwardRoundedIcon from '@mui/icons-material/ArrowDownwardRounded';
 import { useCategories } from '../../../hooks/useCategories';
 import { PAYMENT_METHODS, PAYMENT_METHOD_LABELS, type PaymentMethod } from '../../../constants/paymentMethods';
+import { todayLocalISO } from '../../../utils/date';
 
 export interface NewTransactionData {
   description: string;
@@ -48,7 +49,7 @@ interface TransactionModalProps {
 }
 
 export const TransactionModal: React.FC<TransactionModalProps> = ({ open, onClose, onSubmit, transaction }) => {
-  const today = new Date().toISOString().split('T')[0];
+  const today = todayLocalISO();
   const isEditing = Boolean(transaction);
 
   const [type, setType] = useState<'INCOME' | 'EXPENSE'>('EXPENSE');

@@ -21,6 +21,7 @@ import { api } from '../../../services/api';
 import { useCategories } from '../../../hooks/useCategories';
 import { useNotification } from '../../../contexts/NotificationContext';
 import { PAYMENT_METHODS, PAYMENT_METHOD_LABELS, type PaymentMethod } from '../../../constants/paymentMethods';
+import { todayLocalISO } from '../../../utils/date';
 
 export interface Subscription {
   id: string;
@@ -42,7 +43,7 @@ interface SubscriptionModalProps {
 }
 
 export const SubscriptionModal: React.FC<SubscriptionModalProps> = ({ open, onClose, onSaved, subscription }) => {
-  const today = new Date().toISOString().split('T')[0];
+  const today = todayLocalISO();
   const isEditing = Boolean(subscription);
   const { notify } = useNotification();
 
