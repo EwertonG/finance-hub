@@ -6,6 +6,11 @@ Plataforma de gestão financeira pessoal para controle de entradas e saídas por
 
 ---
 
+## Integrantes
+
+- Ewerton Gomes Barcia
+- Thiago Augusto Vieira
+
 ## Funcionalidades
 
 - Cadastro, login e recuperação de senha por e-mail
