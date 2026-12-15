@@ -145,7 +145,42 @@ export async function listRecurrences(req: Request, res: Response) {
       orderBy: { createdAt: 'desc' },
     });
 
-    return res.json(recurrences);
+    const installmentIds = recurrences.filter((r) => r.kind === 'INSTALLMENT').map((r) => r.id);
+    if (installmentIds.length === 0) {
+      return res.json(recurrences);
+    }
+
+    const installments = await prisma.transaction.findMany({
+      where: { userId, recurrenceId: { in: installmentIds } },
+      select: { recurrenceId: true, date: true, amount: true },
+      orderBy: { date: 'asc' },
+    });
+
+    const now = new Date();
+    const endOfToday = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1));
+
+    return res.json(
+      recurrences.map((recurrence) => {
+        if (recurrence.kind !== 'INSTALLMENT') return recurrence;
+
+        const own = installments.filter((t) => t.recurrenceId === recurrence.id);
+        const paid = own.filter((t) => t.date < endOfToday);
+        const remaining = own.filter((t) => t.date >= endOfToday);
+        const sumCents = (rows: typeof own) => rows.reduce((sum, t) => sum + Math.round(Number(t.amount) * 100), 0);
+
+        return {
+          ...recurrence,
+          installmentSummary: {
+            count: own.length,
+            paidCount: paid.length,
+            remainingCount: remaining.length,
+            totalAmount: sumCents(own) / 100,
+            remainingAmount: sumCents(remaining) / 100,
+            nextDate: remaining[0]?.date ?? null,
+          },
+        };
+      })
+    );
   } catch (error) {
     console.error('Erro ao listar recorrências:', error);
     return res.status(500).json({ error: 'Erro interno ao listar recorrências.' });
@@ -171,12 +206,34 @@ export async function updateRecurrence(req: Request, res: Response) {
       return res.status(404).json({ error: 'Recorrência não encontrada.' });
     }
 
-    if (existing.kind !== 'SUBSCRIPTION') {
-      return res.status(400).json({ error: 'Somente assinaturas podem ser editadas, ativadas ou canceladas.' });
-    }
-
     if (categoryId && !(await userOwnsCategory(userId, categoryId))) {
       return res.status(400).json({ error: CATEGORY_NOT_OWNED_ERROR });
+    }
+
+    if (existing.kind === 'INSTALLMENT') {
+      if (active !== undefined || amount !== undefined) {
+        return res.status(400).json({
+          error: 'Em parcelamentos, só a descrição, a categoria e a forma de pagamento podem ser alteradas.',
+        });
+      }
+
+      const installmentFields = {
+        ...(description !== undefined ? { description } : {}),
+        ...(categoryId !== undefined ? { categoryId } : {}),
+        ...(paymentMethod !== undefined ? { paymentMethod } : {}),
+      };
+
+      const updatedInstallment = await prisma.$transaction(async (tx) => {
+        const recurrence = await tx.recurrence.update({
+          where: { id: existing.id },
+          data: installmentFields,
+          include: { category: { select: { id: true, name: true, color: true, icon: true } } },
+        });
+        await tx.transaction.updateMany({ where: { recurrenceId: existing.id }, data: installmentFields });
+        return recurrence;
+      });
+
+      return res.json(updatedInstallment);
     }
 
     const chargeFields = {
@@ -249,9 +306,14 @@ export async function deleteRecurrence(req: Request, res: Response) {
       return res.status(404).json({ error: 'Recorrência não encontrada.' });
     }
 
-    // onDelete: SetNull no schema mantém as transações já geradas; só para
-    // de gerar novas.
-    await prisma.recurrence.delete({ where: { id: String(id) } });
+    if (req.query.deleteTransactions === 'true') {
+      await prisma.$transaction([
+        prisma.transaction.deleteMany({ where: { recurrenceId: existing.id, userId } }),
+        prisma.recurrence.delete({ where: { id: existing.id } }),
+      ]);
+    } else {
+      await prisma.recurrence.delete({ where: { id: existing.id } });
+    }
 
     return res.status(204).send();
   } catch (error) {
